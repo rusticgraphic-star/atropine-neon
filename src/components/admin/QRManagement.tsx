@@ -94,14 +94,21 @@ export const QRManagement = () => {
     try {
       const { error } = await supabase
         .from('site_config')
-        .upsert({ key: 'qr_url', value: url }, { onConflict: 'key' });
+        .upsert({ key: 'qr_url', value: url }, { onConflict: 'key' })
+        .select();
 
       if (error) {
         console.warn('Supabase QR save warning:', error);
+        toast({
+          title: 'Database Save Blocked (RLS)',
+          description: 'QR image saved in browser only. Run the Supabase SQL command to enable permanent database storage.',
+          variant: 'destructive',
+        });
+        return;
       }
       toast({
         title: 'Success',
-        description: 'QR code uploaded successfully',
+        description: 'QR code updated in database successfully',
       });
     } catch {
       toast({
@@ -116,21 +123,30 @@ export const QRManagement = () => {
     localStorage.setItem('admin_upi_id', upiId);
 
     try {
-      const { error } = await supabase
+      const { error, data } = await supabase
         .from('site_config')
-        .upsert({ key: 'upi_id', value: upiId }, { onConflict: 'key' });
+        .upsert({ key: 'upi_id', value: upiId }, { onConflict: 'key' })
+        .select();
 
       if (error) {
-        console.warn('Supabase UPI save warning:', error);
+        console.error('Supabase UPI save error:', error);
+        toast({
+          title: 'Database Permission Blocked (RLS)',
+          description: 'UPI saved in browser only. Please run the SQL command in Supabase to unlock database updates.',
+          variant: 'destructive',
+        });
+        return;
       }
+
       toast({
         title: 'Success',
-        description: 'UPI ID saved successfully',
+        description: `UPI ID (${upiId}) successfully saved to Supabase database!`,
       });
-    } catch {
+    } catch (err: any) {
       toast({
-        title: 'Success',
-        description: 'UPI ID saved successfully',
+        title: 'Save Failed',
+        description: err.message || 'Unknown error',
+        variant: 'destructive',
       });
     } finally {
       setSaving(false);
