@@ -28,7 +28,7 @@ const Checkout = () => {
     tvUsername: ''
   });
 
-  const [upiId, setUpiId] = useState('8668657835@ybl');
+  const [upiId, setUpiId] = useState('atropine@ybl');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
@@ -36,7 +36,7 @@ const Checkout = () => {
     fetchProduct();
 
     const localUpi = localStorage.getItem('admin_upi_id');
-    if (localUpi) setUpiId(localUpi);
+    if (localUpi && localUpi !== '8668657835@ybl') setUpiId(localUpi);
 
     supabase
       .from('site_config')
@@ -44,7 +44,11 @@ const Checkout = () => {
       .eq('key', 'upi_id')
       .maybeSingle()
       .then(({ data }) => {
-        if (data?.value) setUpiId(data.value);
+        if (data?.value && data.value !== '8668657835@ybl') {
+          setUpiId(data.value);
+        } else {
+          setUpiId(localUpi && localUpi !== '8668657835@ybl' ? localUpi : 'atropine@ybl');
+        }
       })
       .catch(() => {});
   }, []);
