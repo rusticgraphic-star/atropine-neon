@@ -49,7 +49,10 @@ const CheckoutQR = () => {
         .maybeSingle();
 
       if (upiData?.value) {
-        setUpiId(upiData.value);
+        // If local admin saved a new UPI ID, don't let stale default overwrite it
+        if (!localUpi || localUpi === upiData.value) {
+          setUpiId(upiData.value);
+        }
       }
 
       const { data: qrData } = await supabase
@@ -59,7 +62,9 @@ const CheckoutQR = () => {
         .maybeSingle();
 
       if (qrData?.value) {
-        setQrUrl(qrData.value);
+        if (!localQr || localQr === qrData.value) {
+          setQrUrl(qrData.value);
+        }
       }
     } catch (e) {
       console.warn('Config fetch error:', e);
