@@ -100,7 +100,7 @@ CREATE POLICY "Authenticated can manage config" ON public.site_config FOR ALL TO
 
 -- Default UPI ID
 INSERT INTO public.site_config (key, value)
-VALUES ('upi_id', '8668657835@ybl')
+VALUES ('upi_id', 'atropine@ybl')
 ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value;
 
 -- 5. Storage Bucket for Payment Screenshots & Media
