@@ -19,7 +19,7 @@ const CheckoutQR = () => {
   const { toast } = useToast();
   const orderData = location.state?.orderData;
 
-  const [upiId, setUpiId] = useState('8668657835@ybl');
+  const [upiId, setUpiId] = useState('atropine@ybl');
   const [qrUrl, setQrUrl] = useState(upiQrFallback);
   const [qrView, setQrView] = useState<'dynamic' | 'custom'>('dynamic');
   const [includeAmountInQr, setIncludeAmountInQr] = useState(true);
@@ -37,7 +37,7 @@ const CheckoutQR = () => {
 
   const fetchConfig = async () => {
     const localUpi = localStorage.getItem('admin_upi_id');
-    if (localUpi) setUpiId(localUpi);
+    if (localUpi && localUpi !== '8668657835@ybl') setUpiId(localUpi);
     const localQr = localStorage.getItem('admin_qr_url');
     if (localQr) setQrUrl(localQr);
 
@@ -48,11 +48,13 @@ const CheckoutQR = () => {
         .eq('key', 'upi_id')
         .maybeSingle();
 
-      if (upiData?.value) {
-        // If local admin saved a new UPI ID, don't let stale default overwrite it
-        if (!localUpi || localUpi === upiData.value) {
-          setUpiId(upiData.value);
-        }
+      if (upiData?.value && upiData.value !== '8668657835@ybl') {
+        setUpiId(upiData.value);
+        localStorage.setItem('admin_upi_id', upiData.value);
+      } else {
+        const active = (localUpi && localUpi !== '8668657835@ybl') ? localUpi : 'atropine@ybl';
+        setUpiId(active);
+        localStorage.setItem('admin_upi_id', active);
       }
 
       const { data: qrData } = await supabase
@@ -163,7 +165,7 @@ const CheckoutQR = () => {
     return null;
   }
 
-  const cleanUpi = (upiId || '8668657835@ybl').trim();
+  const cleanUpi = (upiId && upiId !== '8668657835@ybl' ? upiId : 'atropine@ybl').trim();
   const cleanOrderId = (orderData?.orderId || `ATR${Date.now()}`).replace(/[^a-zA-Z0-9]/g, '');
 
   // 1. Dynamic UPI URI with pre-filled amount (Standard NPCI Format)
