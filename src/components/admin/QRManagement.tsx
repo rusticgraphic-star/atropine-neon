@@ -8,7 +8,7 @@ import { Upload, Save, QrCode, Trash2 } from 'lucide-react';
 import { QRCodeCanvas } from 'qrcode.react';
 
 export const QRManagement = () => {
-  const [upiId, setUpiId] = useState('8668657835@ybl');
+  const [upiId, setUpiId] = useState('atropine@ybl');
   const [qrUrl, setQrUrl] = useState('');
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -20,7 +20,7 @@ export const QRManagement = () => {
 
   const fetchConfig = async () => {
     const localUpi = localStorage.getItem('admin_upi_id');
-    if (localUpi) setUpiId(localUpi);
+    if (localUpi && localUpi !== '8668657835@ybl') setUpiId(localUpi);
     const localQr = localStorage.getItem('admin_qr_url');
     if (localQr) setQrUrl(localQr);
 
@@ -31,9 +31,13 @@ export const QRManagement = () => {
         .eq('key', 'upi_id')
         .maybeSingle();
 
-      if (upiData?.value) {
+      if (upiData?.value && upiData.value !== '8668657835@ybl') {
         setUpiId(upiData.value);
         localStorage.setItem('admin_upi_id', upiData.value);
+      } else {
+        const active = (localUpi && localUpi !== '8668657835@ybl') ? localUpi : 'atropine@ybl';
+        setUpiId(active);
+        localStorage.setItem('admin_upi_id', active);
       }
 
       const { data: qrData } = await supabase
@@ -190,7 +194,7 @@ export const QRManagement = () => {
               </p>
               <div className="bg-white p-3 rounded-xl inline-block shadow-sm">
                 <QRCodeCanvas
-                  value={`upi://pay?pa=${(upiId || '8668657835@ybl').trim()}&pn=Atropine&cu=INR`}
+                  value={`upi://pay?pa=${(upiId || 'atropine@ybl').trim()}&pn=Atropine&cu=INR`}
                   size={180}
                   level="L"
                   includeMargin={true}
